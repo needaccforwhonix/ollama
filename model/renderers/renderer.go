@@ -59,6 +59,10 @@ func rendererForName(name string) Renderer {
 		return constructor()
 	}
 	switch name {
+	case "inkling2":
+		return &inkling2Renderer{useImgTags: RenderImgTags}
+	case "ripple":
+		return &RippleRenderer{}
 	case "qwen3-coder":
 		renderer := &Qwen3CoderRenderer{}
 		return renderer
@@ -83,6 +87,8 @@ func rendererForName(name string) Renderer {
 	case "deepseek3.1":
 		renderer := &DeepSeek3Renderer{IsThinking: true, Variant: Deepseek31}
 		return renderer
+	case "molmo3":
+		return &Molmo3Renderer{useImgTags: RenderImgTags}
 	case "olmo3":
 		renderer := &Olmo3Renderer{UseExtendedSystemMessage: false}
 		return renderer

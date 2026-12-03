@@ -42,6 +42,20 @@ func TestDetectSafetensorsCapabilities(t *testing.T) {
 	}
 }
 
+func TestMolmo3Metadata(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "config.json"), []byte(`{"architectures":["Molmo3ForConditionalGeneration"],"model_type":"molmo3","vision_config":{}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got := inferConfigForTest(t, dir, "", "")
+	if got.Parser != "" || got.Renderer != "molmo3" {
+		t.Fatalf("parser/renderer = %q/%q, want empty/molmo3", got.Parser, got.Renderer)
+	}
+	if want := []string{"completion", "vision"}; !slices.Equal(got.Capabilities, want) {
+		t.Fatalf("capabilities = %v, want %v", got.Capabilities, want)
+	}
+}
+
 func TestInferSafetensorsConfigAppliesOverrides(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "config.json"), []byte(`{"architectures":["Qwen3ForCausalLM"]}`), 0o644); err != nil {
@@ -102,6 +116,23 @@ func TestInferSafetensorsConfigFamilies(t *testing.T) {
 		wantRenderer    string
 		wantCaps        []string
 	}{
+		{
+			name:         "ripple architecture",
+			config:       `{"architectures":["RicursiveForCausalLM"],"model_type":"ricursive"}`,
+			chatTemplate: `{% for message in messages %}{{ message.content }}{% endfor %}`,
+			wantParser:   "ripple",
+			wantRenderer: "ripple",
+			wantCaps:     []string{"completion", "tools", "thinking"},
+		},
+		{
+			name:         "ripple model type",
+			config:       `{"model_type":"ricursive"}`,
+			chatTemplate: `<think>{{ reasoning_content }}</think>{{ content }}`,
+			standalone:   true,
+			wantParser:   "ripple",
+			wantRenderer: "ripple",
+			wantCaps:     []string{"completion", "tools", "thinking"},
+		},
 		{
 			name:         "qwen3",
 			config:       `{"architectures":["Qwen3ForCausalLM"]}`,
